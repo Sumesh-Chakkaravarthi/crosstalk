@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use Crosstalk in research, please cite it using the metadata below. Research software only; not a medical device."
+title: "Crosstalk: Causal Interaction Estimation for Concurrently Deployed Clinical Prediction Models"
+type: software
+version: 0.1.0
+date-released: 2026-12-28
+license: MIT
+authors:
+  - name: "Crosstalk Authors"
+keywords:
+  - clinical AI
+  - causal inference
+  - feedback loops
+  - post-deployment monitoring
+  - AIPW
+  - MEDS
+  - CDS Hooks

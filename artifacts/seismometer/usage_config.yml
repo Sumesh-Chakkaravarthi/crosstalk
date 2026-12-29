@@ -1,0 +1,28 @@
+data_usage:
+  entity_id: patient_nbr
+  context_id: encounter_id
+  primary_output: ModelB_Mortality_Score
+  primary_target: Mortality_14d
+  predict_time: ScoringTime
+  features:
+  - age_z
+  - comorbidity_z
+  - ModelA_AKI_Score
+  cohorts:
+  - source: icu_cohort
+    display_name: ICU Admission
+  - source: ModelA_Alert_Arm
+    display_name: Model A Deployed Arm
+  event_table:
+    type: Type
+    time: EventTime
+    value: Value
+crosstalk_extension:
+  provenance_hash: 12a3ce2aa9fe7a17
+  naive_observed_shift_auroc: -0.031985
+  aipw_delta_app_auroc: -0.013941
+  aipw_ci_95:
+  - -0.039991
+  - 0.013047
+  retraining_gate_status: insufficient_evidence
+  disclaimer: Research software only. Not a medical device.

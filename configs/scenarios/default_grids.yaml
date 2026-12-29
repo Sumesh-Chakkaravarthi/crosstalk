@@ -1,0 +1,115 @@
+# Versioned Simulation Scenario Grids
+grids:
+  null_check:
+    description: "Zero clinician adherence (p_adherence=0). True Δ_app and Δ_true must equal 0."
+    n_patients: 2000
+    n_windows: 12
+    p_adherence: 0.0
+    threshold_a: 0.55
+    threshold_b: 0.45
+    threshold_c: 0.58
+    deterministic_alert: false
+    alert_noise_sd: 0.12
+    treatment_effect_outcome: -1.45
+    treatment_effect_lab: -0.65
+    fatigue_strength: 0.0
+    capacity_strength: 0.0
+    score_chain_strength: 0.0
+    doc_drift_strength: 0.0
+    true_drift_b: 0.0
+    include_model_c: true
+
+  treatment_core:
+    description: "Core treatment-mediated interaction with stochastic non-adherence."
+    n_patients: 3000
+    n_windows: 12
+    p_adherence: 0.65
+    threshold_a: 0.50
+    threshold_b: 0.42
+    threshold_c: 0.55
+    deterministic_alert: false
+    alert_noise_sd: 0.18
+    treatment_effect_outcome: -1.60
+    treatment_effect_lab: -0.70
+    fatigue_strength: 0.0
+    capacity_strength: 0.0
+    score_chain_strength: 0.0
+    doc_drift_strength: 0.0
+    true_drift_b: 0.0
+    include_model_c: true
+
+  false_drift_gate_trap:
+    description: "Strong upstream A treatment suppresses outcomes B predicts; B's true untreated skill is unchanged. Retraining gate MUST NOT fire."
+    n_patients: 3000
+    n_windows: 12
+    p_adherence: 0.80
+    threshold_a: 0.48
+    threshold_b: 0.40
+    threshold_c: 0.55
+    deterministic_alert: false
+    alert_noise_sd: 0.18
+    treatment_effect_outcome: -2.10
+    treatment_effect_lab: -0.85
+    fatigue_strength: 0.18
+    capacity_strength: 0.0
+    score_chain_strength: 0.0
+    doc_drift_strength: 0.0
+    true_drift_b: 0.0
+    include_model_c: true
+
+  true_drift_plus_interaction:
+    description: "Genuine physiological drift degrades B alongside upstream A interference. Retraining gate MUST fire."
+    n_patients: 3000
+    n_windows: 12
+    p_adherence: 0.60
+    threshold_a: 0.50
+    threshold_b: 0.42
+    threshold_c: 0.55
+    deterministic_alert: false
+    alert_noise_sd: 0.18
+    treatment_effect_outcome: -1.20
+    treatment_effect_lab: -0.50
+    fatigue_strength: 0.15
+    capacity_strength: 0.0
+    score_chain_strength: 0.0
+    doc_drift_strength: 0.0
+    true_drift_b: 0.85
+    include_model_c: true
+
+  deterministic_positivity_fail:
+    description: "Sharp deterministic threshold with near-full adherence. Triggers positivity warning; RD fallback recovers local jump at τ_A."
+    n_patients: 3000
+    n_windows: 12
+    p_adherence: 0.94
+    threshold_a: 0.50
+    threshold_b: 0.42
+    threshold_c: 0.55
+    deterministic_alert: true
+    alert_noise_sd: 0.01
+    treatment_effect_outcome: -1.75
+    treatment_effect_lab: -0.75
+    fatigue_strength: 0.0
+    capacity_strength: 0.0
+    score_chain_strength: 0.0
+    doc_drift_strength: 0.0
+    true_drift_b: 0.0
+    include_model_c: false
+
+  multi_channel_stress:
+    description: "All 5 interaction channels active simultaneously (treatment, fatigue, capacity, score chaining, documentation drift). Breaks SUTVA no-interference."
+    n_patients: 3000
+    n_windows: 12
+    p_adherence: 0.72
+    threshold_a: 0.48
+    threshold_b: 0.40
+    threshold_c: 0.50
+    deterministic_alert: false
+    alert_noise_sd: 0.18
+    treatment_effect_outcome: -1.65
+    treatment_effect_lab: -0.70
+    fatigue_strength: 0.45
+    capacity_strength: 0.40
+    score_chain_strength: 0.35
+    doc_drift_strength: 0.30
+    true_drift_b: 0.0
+    include_model_c: true

@@ -1,0 +1,25 @@
+# Version-controlled Retraining Gate Policy
+# Research software only; NOT a clinical or regulatory release gate.
+policy_id: "crosstalk-gate-v0.1"
+target_model: "model_b_mortality_14d"
+upstream_models:
+  - "model_a_aki_alert"
+  - "model_c_sepsis_alert"
+primary_metric: "auroc"
+
+decision_rule:
+  # Only consider retraining Model B if observed degradation remains
+  # statistically significant AFTER subtracting the interaction Δ_app
+  # attributable to upstream models (residual_drift = observed_drop - Δ_app).
+  alpha: 0.05
+  min_residual_auroc_drop: 0.015
+  require_overlap_positivity_ok: true
+  min_propensity_ess_fraction: 0.25
+  use_always_valid_eprocess: true
+  eprocess_threshold: 20.0  # 1 / alpha = 20 for alpha=0.05 anytime-valid control
+
+escalation_actions:
+  do_not_retrain: "HOLD — Observed shift explained by upstream model interaction (no PCCP retraining trigger)."
+  review_positivity: "MANUAL_REVIEW — Overlap/positivity violation detected; run RD diagnostic or cluster trial."
+  retrain_recommended: "TRIGGER_REVALIDATION — Residual degradation exceeds threshold after subtracting upstream Δ_app."
+  insufficient_evidence: "MONITOR — Signal within noise / MDE bounds; continue always-valid monitoring."

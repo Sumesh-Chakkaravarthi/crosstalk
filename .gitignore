@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+# Never commit credentialed clinical data (MIMIC-IV, raw EHR extracts, etc.)
+data/private/
+data/mimic/
+data/elaia_raw/
+*.env
+.env
+# Keep heavy 4K MP4 on GitHub Release v0.1.0 instead of inflating git pack history
+assets/*.mp4

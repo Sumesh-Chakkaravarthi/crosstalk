@@ -1,0 +1,29 @@
+# ACES 0.8.1 task specification — Sepsis Escalation (Model C)
+metadata:
+  code: crosstalk_sepsis_escalation_48h
+  description: Predict rapid-response sepsis escalation within 48 hours.
+  meds_etl_pin: "MIMIC-IV-MEDS v0.5.0 (2026-11-27)"
+  aces_pin: "0.8.1"
+  note: "Synthetic simulator emits matching MEDS schema; MIMIC-IV requires individual PhysioNet credentialing."
+
+predicates:
+  index_window:
+    code: "ADMISSION//START"
+  sepsis_event:
+    code: "OUTCOME//SEPSIS_ESC_48H"
+
+trigger: index_window
+
+windows:
+  input:
+    start: NULL
+    end: trigger
+    start_inclusive: False
+    end_inclusive: True
+    index_timestamp: end
+  target:
+    start: trigger
+    end: trigger + 48h
+    start_inclusive: False
+    end_inclusive: True
+    label: sepsis_event

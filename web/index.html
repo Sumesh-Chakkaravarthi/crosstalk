@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crosstalk — 3D Causal Observatory</title>
+  <link rel="stylesheet" href="./css/observatory.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.min.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="scene-canvas"></canvas>
+  <div id="vignette-layer"></div>
+  <div id="label-layer"></div>
+
+  <!-- Brief optical calibration boot curtain -->
+  <div id="boot-curtain">
+    <div class="boot-ring"></div>
+    <div class="boot-title">CROSSTALK</div>
+    <div class="boot-sub">Initializing 3D Causal Observatory · Research Software</div>
+  </div>
+
+  <!-- HUD Shell -->
+  <div id="hud">
+    <!-- Top Command Bar -->
+    <header id="topbar" class="glass interactive">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+            <circle cx="6.5" cy="12" r="3.5" />
+            <circle cx="17.5" cy="12" r="3.5" stroke="#10b981" />
+            <path d="M10 10.2C11.6 8.2 12.4 8.2 14 10.2" stroke="#f59e0b" />
+            <path d="M10 13.8C11.6 15.8 12.4 15.8 14 13.8" stroke="#38bdf8" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">CROSSTALK</span>
+          <span class="brand-badge">Research Software · Not a Medical Device</span>
+        </div>
+      </div>
+
+      <nav id="act-nav" class="act-nav" aria-label="3D Observatory Acts"></nav>
+
+      <div class="top-actions">
+        <button id="btn-tour" class="pill-btn primary" title="Start Director Story Tour (D)">▶ Story</button>
+        <button id="btn-controls" class="pill-btn" title="Toggle simulation controls">Controls</button>
+        <button id="btn-inspector" class="pill-btn" title="Open provenance & audit memo">Inspector</button>
+        <button id="btn-audio" class="pill-btn icon-only" title="Toggle ambient audio">♪ Off</button>
+      </div>
+    </header>
+
+    <!-- Left Collapsible Controls Rail -->
+    <aside id="left-rail" class="glass interactive">
+      <div class="section-label"><span>Scenario Grid</span><span>CRN Oracle</span></div>
+      <div id="preset-grid" class="preset-grid"></div>
+
+      <div class="section-label"><span>World Split (G)</span><span>Counterfactual</span></div>
+      <div class="segmented" role="group" aria-label="Counterfactual world mode">
+        <button class="seg-btn active" data-world="on">g_on</button>
+        <button class="seg-btn" data-world="off">g_off</button>
+        <button class="seg-btn" data-world="delta">Δ Diff</button>
+      </div>
+
+      <div class="section-label"><span>Causal Parameters</span><span>5 Channels</span></div>
+
+      <div class="slider-row">
+        <div class="slider-head"><span>Clinician Adherence p</span><span id="val-p_adherence" class="slider-val">80%</span></div>
+        <input id="sl-p_adherence" type="range" min="0" max="1" step="0.02" value="0.80" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Alert Threshold τ_A</span><span id="val-threshold_a" class="slider-val">0.48</span></div>
+        <input id="sl-threshold_a" type="range" min="0.15" max="0.85" step="0.01" value="0.48" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Tx Log-Odds Effect</span><span id="val-treatment_effect_outcome" class="slider-val">-2.10</span></div>
+        <input id="sl-treatment_effect_outcome" type="range" min="-3.2" max="0.0" step="0.05" value="-2.10" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Alert Fatigue (Ch 2)</span><span id="val-fatigue_strength" class="slider-val">0.18</span></div>
+        <input id="sl-fatigue_strength" type="range" min="0" max="1.4" step="0.02" value="0.18" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Capacity Contention (Ch 3)</span><span id="val-capacity_strength" class="slider-val">0.00</span></div>
+        <input id="sl-capacity_strength" type="range" min="0" max="1.4" step="0.02" value="0.00" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Score Chaining (Ch 4)</span><span id="val-score_chain_strength" class="slider-val">0.00</span></div>
+        <input id="sl-score_chain_strength" type="range" min="0" max="1.2" step="0.02" value="0.00" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Doc / Scribe Drift (Ch 5)</span><span id="val-doc_drift_strength" class="slider-val">0.00</span></div>
+        <input id="sl-doc_drift_strength" type="range" min="0" max="1.2" step="0.02" value="0.00" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Exogenous True Drift (B)</span><span id="val-true_drift_b" class="slider-val">0.00</span></div>
+        <input id="sl-true_drift_b" type="range" min="0" max="1.5" step="0.05" value="0.00" />
+      </div>
+
+      <label class="toggle-row">
+        <span>Deterministic Alert (break overlap)</span>
+        <input id="tog-deterministic" type="checkbox" />
+      </label>
+
+      <button id="btn-recompute" class="recompute-btn">Recompute Live (FastAPI AIPW)</button>
+    </aside>
+
+    <!-- Right Telemetry Rail -->
+    <aside id="right-rail" class="interactive">
+      <div class="metric-card glass">
+        <div class="metric-title"><span>AIPW Δ_app (AUROC)</span><span>HASH <span id="kpi-hash">—</span></span></div>
+        <div id="kpi-delta-app" class="metric-value cyan">—</div>
+        <div id="kpi-delta-ci" class="metric-sub">95% CI loading…</div>
+      </div>
+
+      <div class="metric-card glass">
+        <div class="metric-title"><span>Retraining Gate</span><span>E-Process</span></div>
+        <div id="kpi-gate-badge" class="gate-badge gate-hold"><span class="dot"></span>LOADING</div>
+        <div id="kpi-gate-sub" class="metric-sub">—</div>
+        <div class="metric-grid-2" style="margin-top:4px;">
+          <div class="mini-kpi"><div class="k">Δ_true (Oracle)</div><div id="kpi-delta-true" class="v" style="color:var(--emerald)">—</div></div>
+          <div class="mini-kpi"><div class="k">Naive Shift</div><div id="kpi-naive-shift" class="v" style="color:var(--crimson)">—</div></div>
+          <div class="mini-kpi"><div class="k">Naive Arm Δ</div><div id="kpi-naive-arm" class="v" style="color:var(--amber)">—</div></div>
+          <div class="mini-kpi"><div class="k">Lives Saved</div><div id="kpi-prevented" class="v" style="color:var(--pearl)">—</div></div>
+          <div class="mini-kpi"><div class="k">E_t / Thresh</div><div id="kpi-evalue" class="v" style="color:var(--violet)">—</div></div>
+          <div class="mini-kpi"><div class="k">Min ESS %</div><div id="kpi-ess" class="v" style="color:var(--cyan)">—</div></div>
+        </div>
+      </div>
+
+      <div class="metric-card glass">
+        <div class="metric-title"><span>CDS Hooks v2.0.1</span><span>Live Feedback</span></div>
+        <div id="cds-stats" class="metric-sub">Awaiting adherence feedback stream…</div>
+        <div class="cds-btn-row">
+          <button id="btn-cds-accept" class="cds-btn cds-accept">✓ Accept Card</button>
+          <button id="btn-cds-override" class="cds-btn cds-override">× Override</button>
+        </div>
+      </div>
+
+      <div class="honesty-tag">
+        SIMULATION &amp; DRY-RUN DATA ONLY. ELAIA-1/2 real Dryad CSVs are pending local fetch (`scripts/fetch_elaia.py`).
+      </div>
+    </aside>
+
+    <!-- Bottom Director Lower-Third & Timeline Scrubber -->
+    <footer id="bottom-bar" class="glass interactive">
+      <div class="caption-row">
+        <span id="cap-title" class="caption-title">Act I · Causal Interference Theatre</span>
+        <span id="cap-copy" class="caption-copy">Three clinical AI models share one patient physiology core. Model A's alerts trigger care that changes Model B's outcomes — creating an apparent accuracy drop even when B's true skill is intact.</span>
+      </div>
+      <div class="scrubber-row">
+        <span id="lbl-time" class="lbl">T = 6 / 12</span>
+        <input id="scrubber-time" type="range" min="0" max="12" step="1" value="6" />
+        <span class="kbd-hints">1–7 Acts · Space Pause · G World · D Tour · R Reset · H HUD</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Raycast tooltip -->
+  <div id="tooltip" class="glass"></div>
+
+  <!-- Toast -->
+  <div id="toast" class="glass"></div>
+
+  <!-- Slide-over Provenance Inspector Drawer -->
+  <section id="inspector-drawer" class="glass" aria-label="Provenance Inspector">
+    <div class="drawer-head">
+      <div class="drawer-tabs">
+        <button class="drawer-tab active" data-tab="memo">Audit Memo</button>
+        <button class="drawer-tab" data-tab="json">JSON</button>
+        <button class="drawer-tab" data-tab="seis">Seismometer</button>
+        <button class="drawer-tab" data-tab="elaia">ELAIA Dry-Run</button>
+      </div>
+      <button id="btn-close-drawer" class="pill-btn icon-only">✕</button>
+    </div>
+    <div id="drawer-body" class="drawer-body">Loading provenance artifact…</div>
+  </section>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
