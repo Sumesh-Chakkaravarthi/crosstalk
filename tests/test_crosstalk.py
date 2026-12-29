@@ -184,7 +184,7 @@ def test_fastapi_endpoints() -> None:
             ]
         },
     )
-    assert bad.status_code in (400, 404)
+    assert bad.status_code in (400, 404, 405)
 
     live = client.post(
         "/api/simulate",

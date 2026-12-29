@@ -202,7 +202,7 @@ def analyze_elaia_dataframe(
     model_b = Pipeline(
         [
             ("scaler", StandardScaler()),
-            ("clf", LogisticRegression(alpha=1.25, max_iter=500, random_state=seed)),
+            ("clf", LogisticRegression(max_iter=500, random_state=seed)),
         ]
     )
     model_b.fit(X[tr_ctrl], y[tr_ctrl].astype(int))
