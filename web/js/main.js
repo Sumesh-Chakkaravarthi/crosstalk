@@ -332,13 +332,20 @@ class CrosstalkApp {
   }
 
   async _loadData() {
-    try {
-      const res = await fetch("/api/bundle");
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      this.bundle = await res.json();
-    } catch {
+    this.isLocalApi = ["127.0.0.1", "localhost"].includes(window.location.hostname);
+    if (this.isLocalApi) {
+      try {
+        const res = await fetch("/api/bundle");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        this.bundle = await res.json();
+      } catch {
+        this.isLocalApi = false;
+      }
+    }
+    if (!this.bundle) {
       try {
         const res = await fetch("./data/crosstalk_bundle.json");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         this.bundle = await res.json();
       } catch (err) {
         this.toast("Could not load benchmark bundle — run `make reproduce`");
@@ -435,6 +442,29 @@ class CrosstalkApp {
         },
       ],
     };
+    if (!this.isLocalApi) {
+      // Pure client-side demo state matching FastAPI CDSFeedbackStore Manski bounds
+      this.localCDS = this.localCDS || { issued: 120, accepted: 0, overridden: 0 };
+      if (outcome === "accepted") this.localCDS.accepted += 1;
+      else this.localCDS.overridden += 1;
+      const { issued, accepted, overridden } = this.localCDS;
+      const ignored = Math.max(0, issued - accepted - overridden);
+      const rep = accepted + overridden;
+      this.cdsSummary = {
+        service_id: "aki-alert-monitor",
+        cards_issued: issued,
+        cards_accepted: accepted,
+        cards_overridden: overridden,
+        cards_ignored_missing: ignored,
+        observed_acceptance_rate: rep > 0 ? accepted / rep : null,
+        lower_bound_acceptance_rate: accepted / issued,
+        upper_bound_acceptance_rate: (accepted + ignored) / issued,
+      };
+      this._updateCDSCard();
+      this.toast(`CDS Hooks preview (${outcome.toUpperCase()}) · ${id}`);
+      this.audio.playChime(outcome === "accepted" ? 660 : 440, 0.025, 0.14);
+      return;
+    }
     try {
       const res = await fetch("/cds-services/aki-alert-monitor/feedback", {
         method: "POST",
@@ -454,6 +484,21 @@ class CrosstalkApp {
   }
 
   async _refreshCDSAdherence() {
+    if (!this.isLocalApi) {
+      this.localCDS = this.localCDS || { issued: 120, accepted: 0, overridden: 0 };
+      this.cdsSummary = {
+        service_id: "aki-alert-monitor",
+        cards_issued: 120,
+        cards_accepted: 0,
+        cards_overridden: 0,
+        cards_ignored_missing: 120,
+        observed_acceptance_rate: null,
+        lower_bound_acceptance_rate: 0.0,
+        upper_bound_acceptance_rate: 1.0,
+      };
+      this._updateCDSCard();
+      return;
+    }
     try {
       const res = await fetch("/cds-services/aki-alert-monitor/adherence");
       if (res.ok) {
